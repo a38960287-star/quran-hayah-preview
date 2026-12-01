@@ -1,0 +1,69 @@
+{
+ "name": "القرآن حياة",
+ "short_name": "قرآن حياة",
+ "description": "موقع عربي نظيف للقرآن والأذكار ومواقيت الصلاة والتلاوات، بلا إعلانات ويعمل دون اتصال.",
+ "lang": "ar",
+ "dir": "rtl",
+ "start_url": "/quran-hayah-preview/",
+ "scope": "/quran-hayah-preview/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "theme_color": "#1B4332",
+ "background_color": "#FDFBF7",
+ "icons": [
+  {
+   "src": "/quran-hayah-preview/assets/img/icon-72.png",
+   "sizes": "72x72",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/quran-hayah-preview/assets/img/icon-96.png",
+   "sizes": "96x96",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/quran-hayah-preview/assets/img/icon-128.png",
+   "sizes": "128x128",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/quran-hayah-preview/assets/img/icon-144.png",
+   "sizes": "144x144",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/quran-hayah-preview/assets/img/icon-152.png",
+   "sizes": "152x152",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/quran-hayah-preview/assets/img/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/quran-hayah-preview/assets/img/icon-384.png",
+   "sizes": "384x384",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/quran-hayah-preview/assets/img/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/quran-hayah-preview/assets/img/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
