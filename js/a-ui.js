@@ -42,3 +42,25 @@ addEventListener("keydown",e=>{if(e.key==="Escape"){close();sr.classList.remove(
 const cont=$("#ahCont");if(cont){let p=null;try{p=JSON.parse(LS.g("qh_pos")||"null")}catch(e){}if(p&&p.n){$("#ahCn",cont).textContent="سورة "+(SUR[p.n-1]||p.n);$("#ahCa",cont).textContent="الآية "+((+p.i||0)+1);$("#ahCb",cont).href="mushaf.html?s="+p.n}}
 const w=$("#ahWk");if(w){const n=Math.min(wk,5);$("#ahWn",w).textContent=n+" / 5";$("#ahWb",w).style.width=(n*20)+"%"}
 })();
+/* share verse as image */
+(()=>{const D=document,btn=D.getElementById("dShare");if(!btn)return;const BASE=(location.pathname.replace(/[^/]*$/,"")),img=n=>{const i=new Image();i.src=BASE+"assets/img/"+n;return i};
+const hero=img("a-hero.webp"),sky=img("a-skyline.webp");
+const S=[{n:"عاجي وذهبي"},{n:"فجر"},{n:"ضوء هادئ"}];let cur=0;
+const bg=D.createElement("div");bg.className="sh-bg";const sh=D.createElement("div");sh.className="sheet";sh.setAttribute("role","dialog");sh.setAttribute("aria-label","مشاركة الآية");
+sh.innerHTML='<div class="grip"></div><h2>مشاركة الآية</h2><div class="seg" id="svS"></div><canvas id="svC" width="1080" height="1080" style="width:100%;max-width:420px;display:block;margin:auto;border-radius:18px;border:1px solid var(--bd)"></canvas><p style="text-align:center;margin-top:12px"><button class="btn" type="button" id="svSh">مشاركة</button> <button class="btn out" type="button" id="svDl">تحميل الصورة</button> <button class="btn out" type="button" id="svX">إغلاق</button></p>';
+D.body.append(bg,sh);const C=sh.querySelector("#svC"),x=C.getContext("2d");
+const wrap=(t,w)=>{const ws=t.split(" "),L=[];let l="";for(const a of ws){const tt=l?l+" "+a:a;if(x.measureText(tt).width>w&&l){L.push(l);l=a}else l=tt}if(l)L.push(l);return L};
+const draw=()=>{const W=1080,t=(D.getElementById("dText").textContent||"").trim(),lb=(D.getElementById("dLabel").textContent||"").trim();x.direction="rtl";x.textAlign="center";
+ if(cur===0){const g=x.createLinearGradient(0,0,0,W);g.addColorStop(0,"#fff8e8");g.addColorStop(1,"#f3dfae");x.fillStyle=g;x.fillRect(0,0,W,W);x.strokeStyle="#b8862b";x.lineWidth=8;x.strokeRect(36,36,W-72,W-72);x.lineWidth=2;x.strokeRect(58,58,W-116,W-116);if(sky.complete)x.drawImage(sky,0,W-250,W,250)}
+ else if(cur===1){x.fillStyle="#f6d9a0";x.fillRect(0,0,W,W);if(hero.complete){const s=W/hero.naturalHeight*1.0;x.drawImage(hero,hero.naturalWidth*0.18,0,hero.naturalWidth*0.64,hero.naturalHeight,0,0,W,W*0.78)}const g=x.createLinearGradient(0,W*.3,0,W);g.addColorStop(0,"rgba(255,244,214,0)");g.addColorStop(.55,"rgba(255,244,214,.88)");g.addColorStop(1,"#fff1cf");x.fillStyle=g;x.fillRect(0,0,W,W)}
+ else{const g=x.createRadialGradient(W/2,W*.35,80,W/2,W/2,W*.8);g.addColorStop(0,"#fffdf4");g.addColorStop(1,"#f1dcab");x.fillStyle=g;x.fillRect(0,0,W,W);x.strokeStyle="rgba(184,134,43,.55)";x.lineWidth=4;x.strokeRect(70,70,W-140,W-140);if(sky.complete){x.globalAlpha=.6;x.drawImage(sky,0,W-230,W,230);x.globalAlpha=1}}
+ x.fillStyle="#4a3410";x.font="700 66px Amiri, serif";let lines=wrap(t,W-240),fs=66;while(lines.length>5&&fs>40){fs-=4;x.font="700 "+fs+"px Amiri, serif";lines=wrap(t,W-240)}
+ const lh=fs*1.9,y0=W*.42-(lines.length-1)*lh/2;lines.forEach((l,i)=>x.fillText(l,W/2,y0+i*lh));
+ x.font="600 38px Cairo, sans-serif";x.fillStyle="#7a5a14";x.fillText(lb,W/2,y0+lines.length*lh+10);
+ x.font="700 44px Amiri, serif";x.fillStyle="#8a6414";x.fillText("القرآن حياة",W/2,150);x.font="600 26px Cairo, sans-serif";const u="a38960287-star.github.io",uw=x.measureText(u).width+40;x.fillStyle="rgba(255,248,232,.92)";x.fillRect(W/2-uw/2,W-84,uw,48);x.fillStyle="#7a5a14";x.fillText(u,W/2,W-50)};
+const sg=sh.querySelector("#svS");S.forEach((s,i)=>{const b=D.createElement("button");b.type="button";b.textContent=s.n;b.onclick=()=>{cur=i;[...sg.children].forEach((c,j)=>c.classList.toggle("on",j===i));draw()};sg.append(b)});sg.children[0].classList.add("on");
+const close=()=>{bg.classList.remove("open");sh.classList.remove("open")};bg.onclick=close;sh.querySelector("#svX").onclick=close;
+const blob=()=>new Promise(r=>C.toBlob(r,"image/png"));
+sh.querySelector("#svDl").onclick=async()=>{const b=await blob(),a=D.createElement("a");a.href=URL.createObjectURL(b);a.download="quran-hayah-ayah.png";a.click()};
+sh.querySelector("#svSh").onclick=async()=>{const b=await blob(),f=new File([b],"quran-hayah-ayah.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:"القرآن حياة"}).catch(()=>{});else sh.querySelector("#svDl").click()};
+btn.addEventListener("click",async e=>{e.preventDefault();e.stopImmediatePropagation();try{await Promise.all([D.fonts.load("700 66px Amiri"),D.fonts.load("600 38px Cairo")])}catch(_){}bg.classList.add("open");sh.classList.add("open");draw()},true)})();
