@@ -32,18 +32,32 @@
 <main id="main">
 <noscript><p class="note">يحتاج هذا الموقع إلى تفعيل JavaScript ليعمل.</p></noscript>
 
-  <div class="band orn" style="--bimg:url(/quran-hayah-preview/assets/img/band-prayer.webp)"><h1>مواقيت الصلاة</h1><p>في جميع أنحاء العالم</p></div>
+  <div class="band orn" style="--bimg:url(/quran-hayah-preview/assets/img/band-prayer.webp)"><h1>مواقيت الصلاة</h1><p id="pBand">القاهرة، مصر</p></div>
   <div class="wrap pad">
     <div class="ploc">
       <span class="pl"><i class="ic i-pin"></i><span id="pLabel">القاهرة، مصر</span></span>
       <form id="pForm"><input id="pCity" placeholder="ابحث عن مدينة أو دولة بالعربي أو الإنجليزي — مثال: الرياض أو Mecca" aria-label="مدينة أو دولة" autocomplete="off"><button class="btn sm" type="submit">بحث</button></form>
       <button class="btn out sm" id="pGeo" type="button"><i class="ic i-pin"></i>موقعي</button>
     </div>
+    <p class="note pgnote" id="pPriv"><i class="ic i-pin"></i> للسماح بمواقيت دقيقة، نحتاج موقعك. بياناتك تُحفظ على جهازك فقط ولا تُرفع لأي خادم.</p>
     <p class="note" id="pMsg" role="status"></p>
     <div class="pres" id="pRes"></div>
     <p class="note" id="pHj" style="text-align:center"></p>
     <div class="pnext"><small>الصلاة القادمة</small><h2 id="pnName">—</h2><div class="cd" id="pnCd">--:--:--</div><p class="note" id="pnAt" style="color:#cfe0d6"></p></div>
     <div class="pgrid" id="pGrid"></div>
+    <details class="pset" id="pSet"><summary>إعدادات المواقيت</summary>
+      <div class="psg">
+        <label>طريقة الحساب<select id="pMeth"></select></label>
+        <label>مذهب العصر<select id="pAsr"><option value="1">الجمهور (الشافعي والمالكي والحنبلي)</option><option value="2">الحنفي</option></select></label>
+      </div>
+      <p class="note">إذا كانت المواقيت لا تطابق مسجدك، اضبط الإحداثيات أو التعديل اليدوي (بالدقائق).</p>
+      <div class="psg offs"><label>الفجر<input class="poff" type="number" min="-60" max="60" step="1" inputmode="numeric"></label><label>الشروق<input class="poff" type="number" min="-60" max="60" step="1" inputmode="numeric"></label><label>الظهر<input class="poff" type="number" min="-60" max="60" step="1" inputmode="numeric"></label><label>العصر<input class="poff" type="number" min="-60" max="60" step="1" inputmode="numeric"></label><label>المغرب<input class="poff" type="number" min="-60" max="60" step="1" inputmode="numeric"></label><label>العشاء<input class="poff" type="number" min="-60" max="60" step="1" inputmode="numeric"></label></div>
+      <div class="psg"><label class="chk"><input type="checkbox" id="pNotif"> إشعارات الصلاة (تعمل والموقع مفتوح، بعد إذنك)</label>
+      <label>كتم الإشعارات من الساعة<input id="pMq1" type="number" min="0" max="23" inputmode="numeric"></label><label>إلى الساعة<input id="pMq2" type="number" min="0" max="23" inputmode="numeric"></label></div>
+      <div class="cta"><button class="btn out sm" type="button" id="pHowBtn">كيف حُسبت؟</button> <button class="btn out sm" type="button" id="pReset">إعادة الضبط</button></div>
+      <div id="pHow" class="note" hidden></div>
+    </details>
+
   </div>
 
 </main>
