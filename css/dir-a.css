@@ -106,3 +106,6 @@ select,input,textarea{color:var(--tx)}
 .btn.sm.out,.mtools select,.mtools .btn{color:#8a6414}
 .psg,.pgrid>*,.pres{color:var(--tx)}
 .mpage{background:#fffaf0!important;color:var(--tx)!important;border-color:var(--bd)!important}
+body[data-page=home] .qhcont{display:none!important}
+.qhcont{background:linear-gradient(#fffaf0,#fbeed0)!important;color:var(--tx)!important;border:1px solid var(--bd)!important}.qhcont b{color:#8a6414!important}.qhcont small{color:var(--mut)!important}
+.qhfab{background:linear-gradient(#d3a145,#a97a22)!important;color:#fff!important;border:0!important}
