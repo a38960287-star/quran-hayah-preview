@@ -12,7 +12,7 @@ const apply=()=>{H.classList.remove("fs100","fs125","fs150");H.classList.add("fs
 const toast=m=>{let t=$("#qhT");if(!t){t=D.createElement("div");t.id="qhT";t.setAttribute("role","status");D.body.append(t)}t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2600)};
 /* ---- position ---- */
 const pos=()=>ls.j("qh_pos",null);
-const savePos=(n,i,name,manual)=>{const p={n:+n,i:+i||0,name:name||"",t:Date.now()};ls.s("qh_pos",JSON.stringify(p));put("pos",p);if(manual){const a=ls.j("qh_saved",[]).filter(x=>!(x.n===p.n&&x.i===p.i));a.unshift(p);a.length=Math.min(a.length,100);ls.s("qh_saved",JSON.stringify(a));put("saved",a);toast("تم حفظ مكانك: "+(p.name||"سورة "+AR(p.n))+" آية "+AR(p.i+1))}};
+const savePos=(n,i,name,manual)=>{const p={n:+n,i:+i||0,name:name||"",t:Date.now()};ls.s("qh_pos",JSON.stringify(p));put("pos",p);if(manual){const a=ls.j("qh_saved",[]).filter(x=>!(x.n===p.n&&x.i===p.i));a.unshift(p);a.length=Math.min(a.length,100);ls.s("qh_saved",JSON.stringify(a));put("saved",a);toast("تم حفظ مكانك: "+(p.name||"سورة "+AR(p.n))+" آية "+AR((+p.i||0)+1))}};
 get("pos").then(p=>{if(p&&!pos())ls.s("qh_pos",JSON.stringify(p))});
 const curName=()=>{const s=$("#surahSel");return s&&s.selectedOptions[0]?s.selectedOptions[0].textContent.replace(/^[\d٠-٩]+[.\s-]*/,"").trim():""};
 if(PAGE==="mushaf"){
@@ -28,7 +28,7 @@ if(PAGE==="mushaf"){
 }
 /* ---- continue card (home + mushaf) ---- */
 const cont=()=>{const p=pos();if(!p||!(PAGE==="home"||PAGE==="mushaf"||PAGE==="index"))return;const w=$("main .wrap")||$("main");if(!w||$("#qhCont"))return;
- const c=D.createElement("a");c.id="qhCont";c.className="qhcont";c.href="mushaf.html?s="+p.n+"&a="+p.i;c.innerHTML="<small>أكمل من حيث توقفت</small><b></b>";c.querySelector("b").textContent=(p.name||"سورة "+AR(p.n))+" · آية "+AR(p.i+1);
+ const c=D.createElement("a");c.id="qhCont";c.className="qhcont";c.href="mushaf.html?s="+p.n+"&a="+p.i;c.innerHTML="<small>أكمل من حيث توقفت</small><b></b>";c.querySelector("b").textContent=(p.name||"سورة "+AR(p.n))+" · آية "+AR((+p.i||0)+1);
  if(PAGE==="mushaf"){c.addEventListener("click",e=>{e.preventDefault();const sel=$("#surahSel");sel.value=p.n;sel.dispatchEvent(new Event("change"));setTimeout(()=>{const a=$('#mPage .ay[data-i="'+p.i+'"]');if(a)a.scrollIntoView({behavior:"smooth",block:"center"})},1500)})}
  w.prepend(c)};
 if(PAGE==="mushaf"){const q=new URLSearchParams(location.search),s=+q.get("s"),a=+q.get("a");if(s>0&&s<=114){const t=setInterval(()=>{const sel=$("#surahSel");if(sel&&sel.options.length>10){clearInterval(t);sel.value=s;sel.dispatchEvent(new Event("change"));setTimeout(()=>{const e=$('#mPage .ay[data-i="'+a+'"]');if(e)e.scrollIntoView({block:"center"})},1800)}},300)}}

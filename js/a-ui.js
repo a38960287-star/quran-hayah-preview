@@ -39,6 +39,6 @@ $("#srClr",sr).onclick=()=>{LS.s("qh_sq","[]");drawH()};$("#srX",sr).onclick=()=
 D.querySelectorAll("[data-search]").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();sr.classList.add("open");$("#srQ",sr).focus()}));
 addEventListener("keydown",e=>{if(e.key==="Escape"){close();sr.classList.remove("open")}});
 // home widgets
-const cont=$("#ahCont");if(cont){let p=null;try{p=JSON.parse(LS.g("qh_pos")||"null")}catch(e){}if(p&&p.n){$("#ahCn",cont).textContent="سورة "+(SUR[p.n-1]||p.n);$("#ahCa",cont).textContent="الآية "+(p.i+1);$("#ahCb",cont).href="mushaf.html?s="+p.n}}
+const cont=$("#ahCont");if(cont){let p=null;try{p=JSON.parse(LS.g("qh_pos")||"null")}catch(e){}if(p&&p.n){$("#ahCn",cont).textContent="سورة "+(SUR[p.n-1]||p.n);$("#ahCa",cont).textContent="الآية "+((+p.i||0)+1);$("#ahCb",cont).href="mushaf.html?s="+p.n}}
 const w=$("#ahWk");if(w){const n=Math.min(wk,5);$("#ahWn",w).textContent=n+" / 5";$("#ahWb",w).style.width=(n*20)+"%"}
 })();
