@@ -109,3 +109,14 @@ select,input,textarea{color:var(--tx)}
 body[data-page=home] .qhcont{display:none!important}
 .qhcont{background:linear-gradient(#fffaf0,#fbeed0)!important;color:var(--tx)!important;border:1px solid var(--bd)!important}.qhcont b{color:#8a6414!important}.qhcont small{color:var(--mut)!important}
 .qhfab{background:linear-gradient(#d3a145,#a97a22)!important;color:#fff!important;border:0!important}
+.ctab{max-width:560px;margin:0 0 14px}
+.form label,.txt{color:var(--tx)}
+.form input,.form select,.form textarea{background:#fffaf0!important;color:var(--tx)!important;border:1px solid var(--bd)!important;border-radius:14px}
+.txt.orn,.txt{background:#fffaf0;border:1px solid var(--bd);border-radius:22px;box-shadow:var(--sh)}
+.sbx{background:#fffaf0;border:1px solid var(--bd);border-radius:18px;color:var(--tx)}
+.two .img{border-radius:22px;filter:saturate(.8) brightness(1.1)}
+.pnext{position:relative;overflow:hidden;background:linear-gradient(rgba(255,248,232,.55),rgba(255,244,214,.96) 70%),url(/quran-hayah-preview/assets/img/a-hero.webp) center 85%/cover!important;border:1.5px solid var(--gold)!important}
+.pnext:before{content:"";display:block;width:92px;height:92px;margin:0 auto 6px;border-radius:50%;border:7px solid #e9d4a2;border-top-color:var(--gold);background:url(/quran-hayah-preview/assets/img/a-tile-prayer.webp) center/cover}
+.pnext #pnAt{color:var(--mut)!important}
+.pgrid>*{background:#fffaf0!important;border:1px solid var(--bd)!important;border-radius:18px!important;box-shadow:var(--sh)}
+.pgrid .on,.pgrid .now,.pgrid [aria-current]{background:linear-gradient(#d3a145,#a97a22)!important;color:#fff!important}
