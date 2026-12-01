@@ -352,14 +352,14 @@ function renderAz(){const st=azState(),L=AZ[azTab];if(st.i>=L.length)st.i=L.leng
  else body=`<p class="azt q"></p>`;
  const all=L.every((x,i)=>(st.c[i]||0)>=x.n);
  box.innerHTML=`<div class="azcard" id="azCard" role="button" tabindex="0" aria-label="اضغط للعدّ"><h3></h3>${body}<div class="azm"><div class="azn">${AR(Math.min(cnt,it.n))} من ${AR(it.n)}</div><div class="ring" style="--p:${Math.round(Math.min(cnt,it.n)/it.n*100)}"><span>${AR(Math.round(Math.min(cnt,it.n)/it.n*100))}%</span></div></div><div class="hint">${all?"أتممتَ "+AZN[azTab]+"، تقبّل الله منك 🤍":done?"تم هذا الذكر":"اضغط على البطاقة عند كل مرة"}</div></div>
- <div class="azc"><button class="btn out sm" id="azP" type="button">السابق</button><span class="hint" style="color:var(--mut)">الذكر ${AR(st.i+1)} من ${AR(L.length)}</span><button class="btn out sm" id="azN" type="button">التالي</button><button class="btn sm" id="azR" type="button">${ic("reset")}إعادة التعيين</button></div>`;
+ <div class="azc"><button class="btn out sm" id="azP" type="button">السابق</button><span class="hint" style="color:var(--mut)">الذكر ${AR(st.i+1)} من ${AR(L.length)}</span><button class="btn out sm" id="azN" type="button">التالي</button><button class="btn out sm" id="azCp" type="button">${ic("share")}نسخ الذكر</button><button class="btn sm" id="azR" type="button">${ic("reset")}إعادة التعيين</button></div>`;
  $("h3",box).textContent=it.h||"ذكر";if(!it.q)$(".azt",box).textContent=it.t}
 function azTap(){const st=azState(),it=AZ[azTab][st.i];const c=st.c[st.i]||0;if(c>=it.n)return;st.c[st.i]=c+1;azSave();
  if(st.c[st.i]>=it.n){if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}renderAz();setTimeout(()=>{if(st.i<AZ[azTab].length-1&&azState()===st&&$("#adhkar").hidden===false){st.i++;azSave();renderAz()}},450)}else renderAz()}
 $("#azBox").addEventListener("click",e=>{const st=azState();
  if(e.target.closest("#azP")){if(st.i>0){st.i--;azSave();renderAz()}}
  else if(e.target.closest("#azN")){if(st.i<AZ[azTab].length-1){st.i++;azSave();renderAz()}}
- else if(e.target.closest("#azR")){azS[azTab]={i:0,c:{}};azSave();renderAz();toast("تمت إعادة التعيين")}
+ else if(e.target.closest("#azCp")){const it=AZ[azTab][st.i],t=(it.q?azTxt[it.q]:it.t)||"";if(navigator.clipboard&&t)navigator.clipboard.writeText((it.h?it.h+"\n":"")+t).then(()=>toast("تم نسخ الذكر"),()=>toast("تعذّر النسخ"));else toast("تعذّر النسخ")} else if(e.target.closest("#azR")){azS[azTab]={i:0,c:{}};azSave();renderAz();toast("تمت إعادة التعيين")}
  else if(e.target.closest("a"))return;
  else if(e.target.closest("#azCard"))azTap()});
 $("#azBox").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.id==="azCard"){e.preventDefault();azTap()}});
