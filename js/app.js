@@ -119,14 +119,65 @@ const pm=m=>$("#pMsg").textContent=m||"";
 const secs=s=>{const [h,m]=s.split(" ")[0].split(":").map(Number);return h*3600+m*60};
 const t12=s=>{const [h,m]=s.split(" ")[0].split(":").map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"})};
 const tzNow=tz=>{try{return new Date(new Date().toLocaleString("en-US",{timeZone:tz}))}catch(e){return new Date()}};
-async function loadPrayer(){clearTimeout(P.retry);const pl=P.place,key=`g${pl.geo.lat},${pl.geo.lon}|${PM[pl.cc]||3}|`+dkey(new Date()),c=ls.j("qh_pt4",null);
- $("#pLabel").textContent=pl.label;
- if(c&&c.k===key){P.data=c;buildPrayer();pm("");return}
- const url=`https://api.aladhan.com/v1/timings/${Math.floor(Date.now()/1e3)}?latitude=${pl.geo.lat}&longitude=${pl.geo.lon}&method=${PM[pl.cc]||3}`;
- try{const j=await getJSON(url),t=j.data&&j.data.timings;if(!t||!t.Fajr)throw new Error("bad");const hj=j.data.date&&j.data.date.hijri;P.data={k:key,t,tz:(j.data.meta&&j.data.meta.timezone)||pl.tz||"",pk:pl.label,hj:hj?`${AR(hj.day)} ${hj.month.ar} ${Number(hj.year).toLocaleString("ar-EG",{useGrouping:false})} هـ`:""};ls.sj("qh_pt4",P.data);buildPrayer();pm("")}
- catch(e){if(c&&c.pk===pl.label){P.data=c;buildPrayer();pm("تعذّر تحديث المواقيت الآن، نعرض آخر مواقيت محفوظة. ستُعاد المحاولة تلقائيًا بعد 30 ثانية.")}
-  else{P.data=null;$("#pGrid").textContent="";$("#pnName").textContent="—";$("#pnCd").textContent="--:--:--";$("#sPrayer").textContent="تعذّر التحميل";pm("تعذّر تحميل مواقيت الصلاة الآن (تأكد من الاتصال أو من اسم المدينة). ستُعاد المحاولة تلقائيًا بعد 30 ثانية.")}
-  P.retry=setTimeout(loadPrayer,30000)}}
+/* محرك حساب المواقيت المحلي: يعمل داخل المتصفح بلا خادم */
+const PMETH={
+ ummalqura:{n:"أم القرى (مكة المكرمة)",f:18.5,i:0,im:90},
+ mwl:{n:"رابطة العالم الإسلامي",f:18,i:17},
+ egypt:{n:"الهيئة المصرية العامة للمساحة",f:19.5,i:17.5},
+ isna:{n:"أمريكا الشمالية ISNA",f:15,i:15},
+ karachi:{n:"جامعة العلوم الإسلامية بكراتشي",f:18,i:18},
+ kuwait:{n:"الكويت",f:18,i:17.5},
+ qatar:{n:"قطر",f:18,i:0,im:90},
+ dubai:{n:"دبي",f:18.2,i:18.2,adj:[0,0,3,1,3,0]},
+ turkey:{n:"رئاسة الشؤون الدينية التركية",f:18,i:17,adj:[0,-7,5,5,7,0]},
+ tunisia:{n:"تونس",f:18,i:18},
+ algeria:{n:"الجزائر",f:18,i:17},
+ morocco:{n:"المغرب",f:19,i:17,adj:[0,0,5,1,5,0]},
+ jordan:{n:"الأردن",f:18,i:18},
+ singapore:{n:"سنغافورة",f:20,i:18},
+ jakim:{n:"ماليزيا (جاكيم)",f:20,i:18},
+ kemenag:{n:"إندونيسيا (كمنج)",f:20,i:18},
+ france:{n:"اتحاد المنظمات الإسلامية بفرنسا",f:12,i:12}
+};
+const PCC={EG:"egypt",SA:"ummalqura",KW:"kuwait",QA:"qatar",AE:"dubai",TR:"turkey",DZ:"algeria",TN:"tunisia",MA:"morocco",JO:"jordan",SG:"singapore",ID:"kemenag",MY:"jakim",FR:"france",PK:"karachi",IN:"karachi",BD:"karachi",US:"isna",CA:"isna"};
+const PSET_DEF={m:"auto",a:1,off:[0,0,0,0,0,0],nt:0,mq:[0,0]};
+const pset=()=>Object.assign({},PSET_DEF,ls.j("qh_pset",{}));
+const dr=Math.PI/180,sinD=x=>Math.sin(x*dr),cosD=x=>Math.cos(x*dr),tanD=x=>Math.tan(x*dr),fix=(a,b)=>{a=a-b*Math.floor(a/b);return a<0?a+b:a};
+function sunPos(jd){const D=jd-2451545,g=fix(357.529+.98560028*D,360),q=fix(280.459+.98564736*D,360),L=fix(q+1.915*sinD(g)+.02*sinD(2*g),360),e=23.439-3.6e-7*D;let RA=Math.atan2(cosD(e)*sinD(L),cosD(L))/dr/15;RA=fix(RA,24);return{d:Math.asin(sinD(e)*sinD(L))/dr,eq:q/15-RA<-12?q/15-RA+24:(q/15-RA>12?q/15-RA-24:q/15-RA)}}
+function jdate(y,m,d){if(m<=2){y--;m+=12}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5}
+function tzOff(tz,y,m,d){if(!tz)return -new Date(y,m-1,d,12).getTimezoneOffset()/60;try{const dt=new Date(Date.UTC(y,m-1,d,12)),f=new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",second:"numeric"}).formatToParts(dt),g=k=>+f.find(p=>p.type===k).value;return(Date.UTC(g("year"),g("month")-1,g("day"),g("hour"),g("minute"),g("second"))-dt.getTime())/36e5}catch(e){return -new Date(y,m-1,d,12).getTimezoneOffset()/60}}
+function pcalc(lat,lon,y,m,d,tzo,mk,asr,off){const M=PMETH[mk]||PMETH.mwl,jd=jdate(y,m,d)-lon/360;
+ const at=(ang,t,ccw)=>{const s=sunPos(jd+t/24),v=(-sinD(ang)-sinD(lat)*sinD(s.d))/(cosD(lat)*cosD(s.d));if(v<-1||v>1)return NaN;const T=Math.acos(v)/dr/15;return noon(t)+(ccw?-T:T)};
+ const noon=t=>{const s=sunPos(jd+t/24);return 12+tzo-lon/15-s.eq};
+ const rise=t=>at(.833,t,1),set=t=>at(.833,t,0);
+ const asrT=t=>{const s=sunPos(jd+t/24),A=Math.atan(1/(asr+tanD(Math.abs(lat-s.d))))/dr,v=(sinD(A)-sinD(lat)*sinD(s.d))/(cosD(lat)*cosD(s.d));if(v<-1||v>1)return NaN;return noon(t)+Math.acos(v)/dr/15};
+ let T={fajr:5,sunrise:6,dhuhr:12,asr:13,maghrib:18,isha:18};
+ for(let k=0;k<2;k++){T={fajr:at(M.f,T.fajr,1),sunrise:rise(T.sunrise),dhuhr:noon(T.dhuhr),asr:asrT(T.asr),maghrib:set(T.maghrib),isha:M.im?NaN:at(M.i,T.isha,0)}}
+ if(M.im)T.isha=T.maghrib+M.im/60;
+ const night=fix(T.sunrise-T.maghrib,24);
+ if(isNaN(T.fajr))T.fajr=T.sunrise-night*(M.f/60);
+ if(isNaN(T.isha))T.isha=T.maghrib+night*((M.i||17)/60);
+ const o=(off||[0,0,0,0,0,0]).map((v,i)=>v+((M.adj||[])[i]||0)),A=[T.fajr+o[0]/60,T.sunrise+o[1]/60,T.dhuhr+o[2]/60,T.asr+o[3]/60,T.maghrib+o[4]/60,T.isha+o[5]/60];
+ return A.map(h=>{h=fix(h+.5/60,24);const mm=Math.floor(h*60);return String(Math.floor(mm/60)%24).padStart(2,"0")+":"+String(mm%60).padStart(2,"0")})}
+function pmethodFor(pl){const s=pset();return s.m!=="auto"&&PMETH[s.m]?s.m:(PCC[pl.cc]||"mwl")}
+function calcPrayer(pl){const s=pset(),n=pl.tz?tzNow(pl.tz):new Date(),y=n.getFullYear(),m=n.getMonth()+1,d=n.getDate(),tzo=tzOff(pl.tz,y,m,d),mk=pmethodFor(pl),r=pcalc(pl.geo.lat,pl.geo.lon,y,m,d,tzo,mk,s.a===2?2:1,s.off);
+ let hj="";try{hj=new Intl.DateTimeFormat("ar-EG-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(n)}catch(e){}
+ return{k:"l|"+pl.geo.lat+","+pl.geo.lon+"|"+y+m+d,t:{Fajr:r[0],Sunrise:r[1],Dhuhr:r[2],Asr:r[3],Maghrib:r[4],Isha:r[5]},tz:pl.tz||"",pk:pl.label,hj,mk,tzo,asr:s.a===2?2:1}}
+function loadPrayer(){clearTimeout(P.retry);const pl=P.place;$("#pLabel").textContent=pl.label;try{P.data=calcPrayer(pl);ls.sj("qh_pt4",P.data);buildPrayer();pm(navigator.onLine===false?"أنت غير متصل: المواقيت محسوبة على جهازك ولا تحتاج إنترنت.":"");howPrayer()}catch(e){P.data=null;$("#pGrid").textContent="";pm("تعذّر حساب المواقيت لهذا الموقع. جرّب اختيار مدينة أخرى.")}}
+function howPrayer(){const d=P.data,b=$("#pHow");if(!d||!b.textContent&&!b.dataset.on)return;const M=PMETH[d.mk],g=P.place.geo;b.innerHTML=`<ul><li>الموقع: ${AR(g.lat)}، ${AR(g.lon)} (${P.place.label})</li><li>المنطقة الزمنية: ${d.tz||"منطقة جهازك الزمنية"} (فرق التوقيت ${AR(d.tzo)} ساعة)</li><li>طريقة الحساب: ${M.n} (الفجر ${AR(M.f)}°${M.im?"، العشاء بعد المغرب بـ"+AR(M.im)+" دقيقة":"، العشاء "+AR(M.i)+"°"})</li>${M.adj?"<li>تعديلات احتياطية رسمية لهذه الجهة (بالدقائق): "+M.adj.map(AR).join("، ")+"</li>":""}<li>مذهب العصر: ${d.asr===2?"الحنفي (ظل مثلين)":"الجمهور (ظل مثل)"}</li><li>المصدر: حساب فلكي محلي داخل متصفحك، لا يُرسل موقعك لأي خادم. قد يختلف عن مسجدك بدقيقة أو دقيقتين، فاضبط التعديل اليدوي عند الحاجة.</li></ul>`}
+function initPSet(){if(PAGE!=="prayer")return;const s=pset(),ms=$("#pMeth"),as=$("#pAsr");if(!ms.options)return;ms.innerHTML='<option value="auto">تلقائي حسب بلدك</option>'+Object.entries(PMETH).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join("");ms.value=s.m;as.value=String(s.a);
+ const offs=$$(".poff");offs.forEach((e,i)=>e.value=s.off[i]||0);
+ const save=()=>{const o=pset();o.m=ms.value;o.a=+as.value;o.off=offs.map(e=>Math.max(-60,Math.min(60,+e.value||0)));ls.sj("qh_pset",o);loadPrayer()};
+ ms.onchange=as.onchange=save;offs.forEach(e=>e.onchange=save);
+ $("#pHowBtn").onclick=()=>{const b=$("#pHow");b.dataset.on=b.dataset.on?"":"1";b.hidden=!b.dataset.on;if(b.dataset.on)howPrayer()};
+ const nb=$("#pNotif");nb.checked=!!s.nt&&"Notification"in window&&Notification.permission==="granted";
+ nb.onchange=async()=>{const o=pset();if(nb.checked){if(!("Notification"in window)){nb.checked=false;pm("متصفحك لا يدعم الإشعارات.");return}const r=await Notification.requestPermission();if(r!=="granted"){nb.checked=false;pm("لم يُمنح إذن الإشعارات.");return}}o.nt=nb.checked?1:0;ls.sj("qh_pset",o)};
+ const mqa=$("#pMq1"),mqb=$("#pMq2");mqa.value=s.mq[0];mqb.value=s.mq[1];mqa.onchange=mqb.onchange=()=>{const o=pset();o.mq=[+mqa.value,+mqb.value];ls.sj("qh_pset",o)};
+ $("#pReset").onclick=()=>{ls.set("qh_pset","");initPSet();loadPrayer()}}
+const notified={};
+function notifyCheck(n,d){const s=pset();if(!s.nt||!("Notification"in window)||Notification.permission!=="granted")return;const h=n.getHours(),mq=s.mq,mute=mq[0]>mq[1]?(h>=mq[0]||h<mq[1]):(h>=mq[0]&&h<mq[1]);if(mute)return;
+ const now=n.getHours()*60+n.getMinutes();for(const [k,nm] of PN){if(k==="Sunrise")continue;const [hh,mm]=d.t[k].split(":").map(Number);if(hh*60+mm===now){const key=dkey(n)+k;if(notified[key])continue;notified[key]=1;try{new Notification("حان الآن موعد صلاة "+nm,{body:P.place.label,icon:"/quran-hayah-preview/assets/img/icon-192.png",tag:key})}catch(e){}}}}
+
 function qibla(la,lo){const r=Math.PI/180,f1=la*r,f2=21.4225*r,dl=(39.8262-lo)*r,y=Math.sin(dl)*Math.cos(f2),x=Math.cos(f1)*Math.sin(f2)-Math.sin(f1)*Math.cos(f2)*Math.cos(dl);return(Math.atan2(y,x)/r+360)%360}
 function buildPrayer(){const g=P.place.geo;$("#pHj").textContent=((P.data.hj?"التاريخ الهجري: "+P.data.hj+" — ":"")+"اتجاه القبلة: "+AR(Math.round(qibla(g.lat,g.lon)))+"° من الشمال باتجاه عقارب الساعة");$("#pGrid").innerHTML=PN.map(([k,n,i])=>`<div class="pc" data-k="${k}">${ic(i)}<b>${n}</b><span>${t12(P.data.t[k])}</span></div>`).join("");tick(true);ldPrayer()}
 let lastCur="";
@@ -140,6 +191,7 @@ function tick(force){const d=P.data;if(!d)return;if(dkey(new Date())!==P.dk){P.d
  const hh=String(Math.floor(diff/3600)).padStart(2,"0"),mm=String(Math.floor(diff%3600/60)).padStart(2,"0"),ss=String(diff%60).padStart(2,"0");
  $("#pnName").textContent=PN.find(x=>x[0]===nk)[1];$("#pnCd").textContent=`بعد ${hh}:${mm}:${ss}`;$("#pnAt").textContent="الساعة "+t12(d.t[nk]);
  $$(".pc").forEach(e=>e.classList.toggle("on",e.dataset.k===nk));
+ notifyCheck(n,d);
  let cur="Isha";for(const [k] of PN){if(secs(d.t[k])<=now)cur=k}
  if(force||cur!==lastCur){lastCur=cur;$("#sPrayer").textContent="الآن: "+(cur==="Sunrise"?"بعد الشروق":PN.find(x=>x[0]===cur)[1])}}
 if(PAGE==="prayer"||PAGE==="home")setInterval(tick,1000);
@@ -205,7 +257,7 @@ $("#pForm").addEventListener("submit",async e=>{e.preventDefault();const q=$("#p
 $("#pGeo").addEventListener("click",()=>{if(!navigator.geolocation){pm("متصفحك لا يدعم تحديد الموقع.");return}pm("جارٍ تحديد موقعك… يرجى السماح بالوصول إلى الموقع.");
  navigator.geolocation.getCurrentPosition(p=>{P.place={geo:{lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3)},cc:"",tz:"",label:"موقعك الحالي"};ls.sj("qh_pplace",P.place);loadPrayer()},
   er=>pm(er.code===1?"تم رفض إذن الموقع. يمكنك كتابة مدينتك يدويًا.":"تعذّر تحديد موقعك. اكتب مدينتك يدويًا."),{timeout:10000,maximumAge:36e5})});
-if(PAGE==="prayer"||PAGE==="home")loadPrayer();
+initPSet();if(PAGE==="prayer"||PAGE==="home")loadPrayer();
 
 /* ---------- المصحف والتلاوة ---------- */
 const REC=[{k:"alafasy",n:"مشاري العفاسي",s:[["ar.alafasy",128]]},{k:"minshawi",n:"المنشاوي (مجوَّد)",s:[["ar.minshawimujawwad",64],["ar.minshawi",128]]},{k:"husary",n:"الحصري",s:[["ar.husary",128]]},{k:"basit",n:"عبد الباسط (مرتّل)",s:[["ar.abdulbasit",192],["ar.abdulbasitmurattal",128]]},{k:"maher",n:"ماهر المعيقلي",s:[["ar.mahermuaiqly",128]]},{k:"ajamy",n:"أحمد العجمي",s:[["ar.ajamy",128],["ar.ahmedajamy",128]]}];
