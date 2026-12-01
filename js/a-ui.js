@@ -64,3 +64,7 @@ const blob=()=>new Promise(r=>C.toBlob(r,"image/png"));
 sh.querySelector("#svDl").onclick=async()=>{const b=await blob(),a=D.createElement("a");a.href=URL.createObjectURL(b);a.download="quran-hayah-ayah.png";a.click()};
 sh.querySelector("#svSh").onclick=async()=>{const b=await blob(),f=new File([b],"quran-hayah-ayah.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:"القرآن حياة"}).catch(()=>{});else sh.querySelector("#svDl").click()};
 btn.addEventListener("click",async e=>{e.preventDefault();e.stopImmediatePropagation();try{await Promise.all([D.fonts.load("700 66px Amiri"),D.fonts.load("600 38px Cairo")])}catch(_){}bg.classList.add("open");sh.classList.add("open");draw()},true)})();
+/* mushaf bottom tool bar */
+(()=>{if((document.body.dataset.page||"")!=="mushaf")return;const D=document,bar=D.createElement("div");bar.className="mtb";
+const it=[["بحث","search",()=>{const b=D.querySelector("[data-search]");(D.querySelector(".srch")||{}).classList&&D.querySelector(".srch").classList.add("open");const q=D.getElementById("srQ");q&&q.focus()}],["وضع التركيز","mosque",()=>{const f=D.getElementById("focusBtn");f&&f.click()}],["إشارة مرجعية","mark",()=>{const a=D.getElementById("mAdd");a&&a.click()}],["حجم الخط","reset",()=>{const f=D.getElementById("fPlus");f&&f.click()}]];
+bar.innerHTML=it.map(([t,i])=>`<button type="button"><i class="ic i-${i}"></i><span>${t}</span></button>`).join("");[...bar.children].forEach((b,i)=>b.onclick=it[i][2]);D.body.append(bar)})();
