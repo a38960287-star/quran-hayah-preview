@@ -35,7 +35,8 @@
   <div class="band orn" style="--bimg:url(/quran-hayah-preview/assets/img/band-contact.webp)"><h1>تواصل معنا</h1><p>يسعدنا تواصلك معنا في أي وقت</p></div>
   <div class="wrap pad"><div class="two">
     <div>
-      <div class="txt"><h2>أرسل رسالتك</h2>
+      <div class="seg ctab" id="cTabs" role="tablist"><button type="button" role="tab" data-t="0" data-v="استفسار">أرسل رسالة</button><button type="button" role="tab" data-t="1" data-v="الإبلاغ عن مشكلة">أبلغ عن خطأ</button><button type="button" role="tab" data-t="2" data-v="طلب دعاء أو موضوع لفيديو">اطلب دعاء</button></div>
+      <div class="txt"><h2 id="cH">أرسل رسالتك</h2>
         <form class="form" id="cForm" method="POST" action="https://formsubmit.co/a38960287@gmail.com" novalidate><input type="hidden" name="_subject" value="رسالة جديدة من موقع القرآن حياة"><input type="hidden" name="_next" value="https://a38960287-star.github.io/contact.html?sent=1"><input type="hidden" name="_captcha" value="false">
           <label>نوع الرسالة<select id="cType"><option>اقتراح لتحسين الموقع</option><option>الإبلاغ عن مشكلة</option><option>طلب دعاء أو موضوع لفيديو</option><option>طلب تعاون</option><option>استفسار</option><option>شكر وتقدير</option><option>أخرى</option></select></label>
           <div class="row2"><label>الاسم الكامل<input name="name" id="cName" required autocomplete="name"></label>
@@ -71,5 +72,5 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/app.js" defer></script>
-<script src="js/feat.js" defer></script><script src="js/a-ui.js" defer></script></body>
+<script src="js/feat.js" defer></script><script src="js/a-ui.js" defer></script><script>(()=>{const T=[...document.querySelectorAll("#cTabs button")],H=["أرسل رسالتك","أبلغ عن خطأ","اطلب دعاء"],M={"1":"اكتب الصفحة أو الآية أو النص الذي وجدت فيه الخطأ، وسنراجعه بإذن الله.","2":"اكتب دعاءك أو موضوعك، ونسأل الله أن يتقبل ويستجيب."};const sel=document.getElementById("cType"),set=i=>{T.forEach((b,j)=>{b.classList.toggle("on",j===i);b.setAttribute("aria-selected",j===i)});sel.value=T[i].dataset.v;document.getElementById("cH").textContent=H[i];const m=document.getElementById("cMsg");m.placeholder=M[i]||"";sel.closest("label").style.display=i?"none":""};T.forEach((b,i)=>b.onclick=()=>set(i));const q=new URLSearchParams(location.search).get("t");set(q==="err"?1:q==="dua"?2:0)})()</script></body>
 </html>
